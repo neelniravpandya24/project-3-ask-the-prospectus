@@ -1,0 +1,23 @@
+# Core UI
+streamlit>=1.40.0
+
+# PDF extraction & table parsing
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+
+# Free / open-source retrieval & NLP
+rank-bm25>=0.2.2
+scikit-learn>=1.5.0
+numpy>=1.26.0
+pandas>=2.2.0
+
+# Multilingual detection & optional free translation
+langdetect>=1.0.9
+deep-translator>=1.11.4
+
+# Environment variables & optional Gemini synthesis
+python-dotenv>=1.0.0
+google-genai>=1.0.0
+
+# Testing
+pytest>=8.0.0

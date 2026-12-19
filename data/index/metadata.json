@@ -1,0 +1,88 @@
+{
+  "built_at": "2026-12-18T07:31:02.285970+00:00",
+  "chunk_size": 900,
+  "chunk_overlap": 180,
+  "extract_tables": true,
+  "total_documents": 6,
+  "total_pages": 362,
+  "total_chunks": 1332,
+  "files": {
+    "cuap_teaching_eval_regulations.pdf": {
+      "status": "ok",
+      "title": "Central University of Andhra Pradesh - Teaching and Evaluation Regulations",
+      "pages": 5,
+      "non_empty_pages": 5,
+      "tables": 0,
+      "total_chars": 12012,
+      "warnings": [],
+      "warning_count": 0
+    },
+    "du_btech_boi_2026.pdf": {
+      "status": "ok",
+      "title": "University of Delhi - B.Tech. Bulletin of Information (2026-27)",
+      "pages": 44,
+      "non_empty_pages": 40,
+      "tables": 37,
+      "total_chars": 99176,
+      "warnings": [
+        "Page 1 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 2 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 43 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 44 has no extractable text (possibly a scanned image or blank cover)."
+      ],
+      "warning_count": 4
+    },
+    "du_llb_bba_llb_boi_2026.pdf": {
+      "status": "ok",
+      "title": "University of Delhi - B.A. LL.B. (Hons.) & B.B.A. LL.B. (Hons.) Bulletin of Information (2026-27)",
+      "pages": 44,
+      "non_empty_pages": 42,
+      "tables": 29,
+      "total_chars": 97482,
+      "warnings": [
+        "Page 2 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 44 has no extractable text (possibly a scanned image or blank cover)."
+      ],
+      "warning_count": 2
+    },
+    "du_one_year_pg_boi_2026.pdf": {
+      "status": "ok",
+      "title": "University of Delhi - One-Year Postgraduate Programmes Bulletin of Information (2026-27)",
+      "pages": 64,
+      "non_empty_pages": 62,
+      "tables": 173,
+      "total_chars": 213828,
+      "warnings": [
+        "Page 2 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 64 has no extractable text (possibly a scanned image or blank cover)."
+      ],
+      "warning_count": 2
+    },
+    "du_ug_csas_2026.pdf": {
+      "status": "ok",
+      "title": "University of Delhi - Common Seat Allocation System (CSAS-UG 2026-27)",
+      "pages": 73,
+      "non_empty_pages": 71,
+      "tables": 86,
+      "total_chars": 180584,
+      "warnings": [
+        "Page 2 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 73 has no extractable text (possibly a scanned image or blank cover)."
+      ],
+      "warning_count": 2
+    },
+    "ignou_mba_ol_prospectus_2026.pdf": {
+      "status": "ok",
+      "title": "IGNOU - MBA (Online) Student Handbook and Prospectus (Jan 2026)",
+      "pages": 132,
+      "non_empty_pages": 130,
+      "tables": 32,
+      "total_chars": 229368,
+      "warnings": [
+        "Page 122 has no extractable text (possibly a scanned image or blank cover).",
+        "Page 126 has no extractable text (possibly a scanned image or blank cover)."
+      ],
+      "warning_count": 2
+    }
+  }
+}
