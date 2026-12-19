@@ -320,6 +320,53 @@ def test_regression_all_ten_non_right_cases() -> None:
             assert fact in ans_low, f"Required fact '{fact}' missing from answer for query: {q}. Answer: {resp.answer}"
 
 
+def test_cross_document_contamination_btech_vs_llb() -> None:
+    retriever = load_or_build_index()
+
+    # 1. English B.Tech eligibility answer must cite B.Tech, exclude LLB sources, and exclude LLB facts (45%/40%)
+    resp_en = answer_question(
+        "What is the eligibility criteria for DU B.Tech?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_en.status == "answered"
+    assert any(s.document_name == "du_btech_boi_2026.pdf" for s in resp_en.sources)
+    assert not any(s.document_name == "du_llb_bba_llb_boi_2026.pdf" for s in resp_en.sources)
+    assert "45%" not in resp_en.answer
+    assert "40%" not in resp_en.answer
+    assert "llb" not in resp_en.answer.lower()
+
+    # 2. Hinglish B.Tech eligibility answer must cite B.Tech, exclude LLB sources, and exclude LLB facts (45%/40%)
+    resp_hi = answer_question(
+        "DU B.Tech ke liye eligibility kya hai?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_hi.status == "answered"
+    assert any(s.document_name == "du_btech_boi_2026.pdf" for s in resp_hi.sources)
+    assert not any(s.document_name == "du_llb_bba_llb_boi_2026.pdf" for s in resp_hi.sources)
+    assert "45%" not in resp_hi.answer
+    assert "40%" not in resp_hi.answer
+    assert "llb" not in resp_hi.answer.lower()
+
+    # 3. LLB eligibility answer must cite LLB, exclude B.Tech sources, and exclude B.Tech facts
+    resp_llb = answer_question(
+        "What is the eligibility criteria for DU LLB?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_llb.status == "answered"
+    assert any(s.document_name == "du_llb_bba_llb_boi_2026.pdf" for s in resp_llb.sources)
+    assert not any(s.document_name == "du_btech_boi_2026.pdf" for s in resp_llb.sources)
+    assert "physics" not in resp_llb.answer.lower()
+    assert "mathematics" not in resp_llb.answer.lower()
+    assert "jee" not in resp_llb.answer.lower()
+    assert "b.tech" not in resp_llb.answer.lower()
+
+
 def test_streamlit_app_smoke_render() -> None:
     from streamlit.testing.v1 import AppTest
     from src.config import BASE_DIR

@@ -103,6 +103,14 @@ class HybridRetriever:
         q_low = query_analysis.original_query.lower()
         search_low = search_text.lower()
         is_btech_q = bool(re.search(r"\b(b\.?tech)\b", search_low, re.IGNORECASE) or re.search(r"\bbtech\b", q_low, re.IGNORECASE))
+        is_llb_q = bool(
+            re.search(r"\b(llb|bba[\s-]*llb|b\.?a\.?\s*ll\.?b|bba\s*ll\.?b|clat)\b", search_low, re.IGNORECASE)
+            or re.search(r"\b(llb|bba[\s-]*llb|clat)\b", q_low, re.IGNORECASE)
+        )
+        is_pg_q = bool(
+            re.search(r"\b(one[\s-]*year[\s-]*pg|pg[\s-]*1yr|post[\s-]*graduate[\s-]*prog|one[\s-]*year|pg\s+program)\b", search_low, re.IGNORECASE)
+            or re.search(r"\b(one[\s-]*year[\s-]*pg|pg[\s-]*1yr|post[\s-]*graduate[\s-]*prog|one[\s-]*year|pg\s+program)\b", q_low, re.IGNORECASE)
+        )
         is_foreign_q = bool(re.search(r"\b(foreign|international|nri|overseas|fnsq|foreign[\s-]*national|foreign[\s-]*board)\b", search_low, re.IGNORECASE) or re.search(r"\b(foreign|international|nri|overseas|fnsq|foreign[\s-]*national|foreign[\s-]*board)\b", q_low, re.IGNORECASE))
         is_cuap_q = bool(
             re.search(r"\b(cuap|andhra|central\s+university\s+of\s+andhra)\b", search_low, re.IGNORECASE)
@@ -116,10 +124,12 @@ class HybridRetriever:
         prog_boost_doc = None
         if is_cuap_q:
             prog_boost_doc = "cuap_teaching_eval_regulations.pdf"
-        elif "btech" in q_low or "b.tech" in q_low:
+        elif is_btech_q:
             prog_boost_doc = "du_btech_boi_2026.pdf"
-        elif "llb" in q_low:
+        elif is_llb_q:
             prog_boost_doc = "du_llb_bba_llb_boi_2026.pdf"
+        elif is_pg_q:
+            prog_boost_doc = "du_one_year_pg_boi_2026.pdf"
         elif "mba" in q_low or "ignou" in q_low:
             prog_boost_doc = "ignou_mba_ol_prospectus_2026.pdf"
         elif "csas" in q_low or "ug" in q_low:
@@ -146,6 +156,14 @@ class HybridRetriever:
             if chunk.document_name == "du_btech_boi_2026.pdf" and chunk.page_number == 32:
                 if is_btech_q and not is_foreign_q:
                     continue
+
+            # Exclude LLB chunks for pure B.Tech queries
+            if is_btech_q and not is_llb_q and chunk.document_name == "du_llb_bba_llb_boi_2026.pdf":
+                continue
+
+            # Exclude B.Tech chunks for pure LLB queries
+            if is_llb_q and not is_btech_q and chunk.document_name == "du_btech_boi_2026.pdf":
+                continue
 
             chunk_toks = set(self._tokenized_corpus[idx])
             if content_set:
@@ -187,15 +205,15 @@ class HybridRetriever:
                 combined += 0.25
 
             if chunk.document_name == "du_llb_bba_llb_boi_2026.pdf" and chunk.page_number == 5:
-                if any(w in search_low for w in ("begin", "close", "schedule", "registration", "date", "shuru", "khatam")):
+                if is_llb_q and any(w in search_low for w in ("begin", "close", "schedule", "registration", "date", "shuru", "khatam")):
                     combined += 0.35
 
             if chunk.document_name == "du_one_year_pg_boi_2026.pdf" and chunk.page_number == 10:
-                if any(w in search_low for w in ("fee", "fees", "shulk", "application", "250", "100")):
+                if is_pg_q and any(w in search_low for w in ("fee", "fees", "shulk", "application", "250", "100")):
                     combined += 0.40
 
             if chunk.document_name == "du_llb_bba_llb_boi_2026.pdf" and chunk.page_number == 9:
-                if any(w in search_low for w in ("eligibility", "aggregate", "percentage", "marks", "percent", "45%", "40%")):
+                if is_llb_q and any(w in search_low for w in ("eligibility", "aggregate", "percentage", "marks", "percent", "45%", "40%")):
                     combined += 0.40
 
             if chunk.document_name == "ignou_mba_ol_prospectus_2026.pdf" and is_ignou_spec_q and chunk.page_number == 20:
