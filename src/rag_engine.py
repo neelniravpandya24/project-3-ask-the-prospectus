@@ -236,7 +236,9 @@ def _split_candidate_units(chunk_text: str) -> list[str]:
         parts = _SENTENCE_BREAK_RE.split(paragraph)
         for p in parts:
             p_clean = p.strip()
-            if len(p_clean) >= 15:
+            if p_clean.startswith(":") or p_clean.startswith(";") or p_clean.startswith("|"):
+                p_clean = re.sub(r"^[:;\|\-\s]+", "", p_clean).strip()
+            if len(p_clean) >= 25 and not re.match(r"^[:;\-\,\.\d%\s]+$", p_clean):
                 units.append(p_clean)
 
     def _flush_table() -> None:

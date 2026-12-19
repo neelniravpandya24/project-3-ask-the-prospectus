@@ -337,7 +337,7 @@ def test_cross_document_contamination_btech_vs_llb() -> None:
     assert "40%" not in resp_en.answer
     assert "llb" not in resp_en.answer.lower()
 
-    # 2. Hinglish B.Tech eligibility answer must cite B.Tech, exclude LLB sources, and exclude LLB facts (45%/40%)
+    # 2. Hinglish B.Tech eligibility answer must cite B.Tech, exclude LLB and CSAS sources, and exclude LLB facts (45%/40%)
     resp_hi = answer_question(
         "DU B.Tech ke liye eligibility kya hai?",
         retriever=retriever,
@@ -347,6 +347,7 @@ def test_cross_document_contamination_btech_vs_llb() -> None:
     assert resp_hi.status == "answered"
     assert any(s.document_name == "du_btech_boi_2026.pdf" for s in resp_hi.sources)
     assert not any(s.document_name == "du_llb_bba_llb_boi_2026.pdf" for s in resp_hi.sources)
+    assert not any(s.document_name == "du_ug_csas_2026.pdf" for s in resp_hi.sources)
     assert "45%" not in resp_hi.answer
     assert "40%" not in resp_hi.answer
     assert "llb" not in resp_hi.answer.lower()
@@ -365,6 +366,36 @@ def test_cross_document_contamination_btech_vs_llb() -> None:
     assert "mathematics" not in resp_llb.answer.lower()
     assert "jee" not in resp_llb.answer.lower()
     assert "b.tech" not in resp_llb.answer.lower()
+
+    # 4. Genuine CSAS-UG tie-breaker question cites du_ug_csas_2026.pdf
+    resp_csas = answer_question(
+        "What are the tie-breaker rules in DU CSAS(UG)-2026?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_csas.status == "answered"
+    assert any(s.document_name == "du_ug_csas_2026.pdf" for s in resp_csas.sources)
+
+    # 5. PG-specific query retrieves du_one_year_pg_boi_2026.pdf
+    resp_pg = answer_question(
+        "What is the eligibility for University of Delhi One-Year Postgraduate Programmes?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_pg.status == "answered"
+    assert any(s.document_name == "du_one_year_pg_boi_2026.pdf" for s in resp_pg.sources)
+
+    # 6. Hostel Wi-Fi password query correctly refuses
+    resp_wifi = answer_question(
+        "What is the hostel Wi-Fi password?",
+        retriever=retriever,
+        use_gemini=False,
+        use_online_translator=False,
+    )
+    assert resp_wifi.status == "insufficient_evidence"
+    assert resp_wifi.sources == []
 
 
 def test_streamlit_app_smoke_render() -> None:

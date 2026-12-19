@@ -112,6 +112,10 @@ class HybridRetriever:
             or re.search(r"\b(one[\s-]*year[\s-]*pg|pg[\s-]*1yr|post[\s-]*graduate[\s-]*prog|one[\s-]*year|pg\s+program)\b", q_low, re.IGNORECASE)
         )
         is_foreign_q = bool(re.search(r"\b(foreign|international|nri|overseas|fnsq|foreign[\s-]*national|foreign[\s-]*board)\b", search_low, re.IGNORECASE) or re.search(r"\b(foreign|international|nri|overseas|fnsq|foreign[\s-]*national|foreign[\s-]*board)\b", q_low, re.IGNORECASE))
+        is_csas_q = bool(
+            re.search(r"\b(csas|common\s+seat\s+allocation)\b", search_low, re.IGNORECASE)
+            or re.search(r"\b(csas|allocation)\b", q_low, re.IGNORECASE)
+        )
         is_cuap_q = bool(
             re.search(r"\b(cuap|andhra|central\s+university\s+of\s+andhra)\b", search_low, re.IGNORECASE)
             or re.search(r"\b(cuap|andhra)\b", q_low, re.IGNORECASE)
@@ -159,6 +163,10 @@ class HybridRetriever:
 
             # Exclude LLB chunks for pure B.Tech queries
             if is_btech_q and not is_llb_q and chunk.document_name == "du_llb_bba_llb_boi_2026.pdf":
+                continue
+
+            # Exclude CSAS chunks for pure B.Tech queries
+            if is_btech_q and not is_llb_q and not is_csas_q and chunk.document_name == "du_ug_csas_2026.pdf":
                 continue
 
             # Exclude B.Tech chunks for pure LLB queries
